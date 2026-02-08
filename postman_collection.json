@@ -1,0 +1,320 @@
+{
+  "info": {
+    "_postman_id": "ecommerce-api",
+    "name": "E-Commerce API",
+    "description": "Full e-commerce backend API with JWT authentication and single-device session enforcement",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "User Management",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john_doe\",\n  \"password\": \"securepass123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4000/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["users"]
+            },
+            "description": "Create a new user account. Returns error 400 if username already exists."
+          },
+          "response": []
+        },
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["users"]
+            },
+            "description": "Get list of all users (public endpoint, returns id, username, created_at only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john_doe\",\n  \"password\": \"securepass123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4000/users/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["users", "login"]
+            },
+            "description": "Login user. Returns JWT token. Returns 403 if already logged in on another device. For testing single-device enforcement, try login from second browser/client."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer YOUR_JWT_TOKEN_HERE",
+                "description": "JWT token from login endpoint"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "http://localhost:4000/users/logout",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["users", "logout"]
+            },
+            "description": "Logout current user. Clears the stored token from database. Requires Authorization header with valid JWT."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Items (Products)",
+      "item": [
+        {
+          "name": "List All Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/items",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["items"]
+            },
+            "description": "Get all available products. Returns array of items with id, name, price. Public endpoint (no auth needed)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Wireless Headphones\",\n  \"price\": 79.99\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4000/items",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["items"]
+            },
+            "description": "Add new product to inventory. Returns created item with id. Public endpoint (no auth)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cart Management",
+      "item": [
+        {
+          "name": "List All Carts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/carts",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["carts"]
+            },
+            "description": "Get all user carts with items. Public endpoint (returns user_id, cart_id, and items array with product details)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Cart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer YOUR_JWT_TOKEN_HERE",
+                "description": "JWT token from login endpoint"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:4000/carts/me",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["carts", "me"]
+            },
+            "description": "Get current user's cart with calculated total. Requires Authorization header. Returns empty items array if no cart exists for user."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Item to Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer YOUR_JWT_TOKEN_HERE",
+                "description": "JWT token from login endpoint"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 1,\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4000/carts",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["carts"]
+            },
+            "description": "Add product to cart or increase quantity if already in cart. Creates user's cart if not exists. Requires valid JWT token. Returns cart_id."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List All Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:4000/orders",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["orders"]
+            },
+            "description": "Get all orders from all users. Public endpoint ordered by created_at descending. Returns order id, user_id, status, total, and order_items array."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer YOUR_JWT_TOKEN_HERE",
+                "description": "JWT token from login endpoint"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:4000/orders/me",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["orders", "me"]
+            },
+            "description": "Get current user's orders only. Requires valid JWT token. Returns array of orders with items and totals."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Order from Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer YOUR_JWT_TOKEN_HERE",
+                "description": "JWT token from login endpoint"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cart_id\": 1\n}"
+            },
+            "url": {
+              "raw": "http://localhost:4000/orders",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["orders"]
+            },
+            "description": "Convert cart to order (checkout). Requires cart_id in body and valid JWT token. Cart must belong to current user and contain items. Automatically clears cart items after order creation."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "jwt_token",
+      "value": "",
+      "description": "Store your JWT token here after login for easy reuse in other requests"
+    },
+    {
+      "key": "cart_id",
+      "value": "",
+      "description": "Store cart_id here after adding items for use in order creation"
+    },
+    {
+      "key": "product_id",
+      "value": "1",
+      "description": "Use product ID from items list (default: 1 for T-shirt)"
+    }
+  ]
+}
